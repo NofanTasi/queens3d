@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=3D Queens
+GenericName=Queens lattice viewer
+Comment=Rotating 3D view of n^2 non-attacking queens
+Exec=queens3d
+Icon=queens3d
+Terminal=false
+Categories=Education;Math;
+Keywords=queens;chess;lattice;3D;math;
