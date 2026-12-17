@@ -8,18 +8,26 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 if(APPLE AND NOT DEFINED WrapOpenGL_AGL)
-  # Older Qt 6 releases (< ~6.5.3) force "-framework AGL" at link time, but recent macOS SDKs no longer ship it
-  # ("ld: framework 'AGL' not found").  If the SDK lacks AGL, hand Qt's FindWrapOpenGL the OpenGL framework instead.
-  find_library(QUEENS3D_AGL_FW AGL)
-  if(NOT QUEENS3D_AGL_FW)
-    find_library(QUEENS3D_GL_FW OpenGL)
-    if(QUEENS3D_GL_FW)
-      set(WrapOpenGL_AGL "${QUEENS3D_GL_FW}" CACHE FILEPATH "AGL replacement (AGL missing from this SDK)" FORCE)
-    endif()
+  # Some Qt 6 releases force "-framework AGL" at link time, but recent macOS SDKs no longer provide a linkable AGL
+  # ("ld: framework 'AGL' not found").  AGL is obsolete, so always give Qt's FindWrapOpenGL the OpenGL framework
+  # instead (it is linked anyway).  A pre-set value is also respected by find_library() inside Qt's module.
+  find_library(QUEENS3D_GL_FW OpenGL)
+  if(QUEENS3D_GL_FW)
+    set(WrapOpenGL_AGL "${QUEENS3D_GL_FW}" CACHE FILEPATH "AGL replacement (AGL is gone from recent SDKs)" FORCE)
   endif()
 endif()
 
 find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets)
+
+if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
+  # Belt and braces: drop any AGL entry that still ended up on Qt's OpenGL wrapper target.
+  get_target_property(_queens_gl_libs WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
+  if(_queens_gl_libs)
+    list(FILTER _queens_gl_libs EXCLUDE REGEX "(^|/)AGL\\.framework$")
+    list(FILTER _queens_gl_libs EXCLUDE REGEX "^-framework AGL$")
+    set_property(TARGET WrapOpenGL::WrapOpenGL PROPERTY INTERFACE_LINK_LIBRARIES "${_queens_gl_libs}")
+  endif()
+endif()
 include(GNUInstallDirs)
 
 # WIN32 -> GUI subsystem on Windows, MACOSX_BUNDLE -> .app on macOS (both ignored elsewhere)

@@ -20,7 +20,7 @@ if [ -z "${CMAKE_PREFIX_PATH:-}" ] && [ -z "${Qt6_DIR:-}" ] && [ -z "${QT_ROOT_D
 fi
 
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${PREFIX_ARGS[@]+"${PREFIX_ARGS[@]}"}
-cmake --build build -j
+cmake --build build -j ${QUEENS3D_VERBOSE:+--verbose}
 
 MDQ=$(command -v macdeployqt || true)
 if [ -z "$MDQ" ] && [ -n "$QT_PREFIX" ]; then MDQ="$QT_PREFIX/bin/macdeployqt"; fi
