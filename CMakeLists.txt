@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(queens3d VERSION 0.2.0 DESCRIPTION "Rotating 3D view of n^2 non-attacking queens" LANGUAGES CXX)
+project(queens3d VERSION 2.0.0 DESCRIPTION "Rotating 3D view of n^2 non-attacking queens" LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

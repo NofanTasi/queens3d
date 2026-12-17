@@ -39,11 +39,23 @@ distribution's Qt library names, so build on (or for) the distribution you targe
 
 ## macOS
 
+`packaging/macos/build.sh` finds Qt 6 from an already-set Qt environment (Qt installer / CI), then Homebrew, then MacPorts.
+
+    # Homebrew
     brew install cmake qt
     ./packaging/macos/build.sh        # -> dist/queens3d-macos.dmg  (via macdeployqt)
 
-Or build normally with `-DCMAKE_PREFIX_PATH="$(brew --prefix qt)"`; the result is `build/queens3d.app`.
-The app is not signed or notarized: on first start use right-click → Open.
+    # MacPorts (Qt lives under /opt/local/libexec/qt6; package names from memory, not run by the author)
+    sudo port install cmake qt6-qtbase
+    ./packaging/macos/build.sh
+
+    # official Qt installer: put its macOS kit on the path first
+    export CMAKE_PREFIX_PATH=~/Qt/6.7.3/macos && export PATH=$CMAKE_PREFIX_PATH/bin:$PATH
+    ./packaging/macos/build.sh
+
+Or build normally with `-DCMAKE_PREFIX_PATH=<qt prefix>`; the result is `build/queens3d.app`.
+The app is not signed or notarized: on first start use right-click -> Open. If a build fails, the useful part of the
+log is the first `error:` line of the failing step (configure, compile or macdeployqt).
 
 ## Windows
 
