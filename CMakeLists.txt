@@ -7,6 +7,18 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+if(APPLE AND NOT DEFINED WrapOpenGL_AGL)
+  # Older Qt 6 releases (< ~6.5.3) force "-framework AGL" at link time, but recent macOS SDKs no longer ship it
+  # ("ld: framework 'AGL' not found").  If the SDK lacks AGL, hand Qt's FindWrapOpenGL the OpenGL framework instead.
+  find_library(QUEENS3D_AGL_FW AGL)
+  if(NOT QUEENS3D_AGL_FW)
+    find_library(QUEENS3D_GL_FW OpenGL)
+    if(QUEENS3D_GL_FW)
+      set(WrapOpenGL_AGL "${QUEENS3D_GL_FW}" CACHE FILEPATH "AGL replacement (AGL missing from this SDK)" FORCE)
+    endif()
+  endif()
+endif()
+
 find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets)
 include(GNUInstallDirs)
 
